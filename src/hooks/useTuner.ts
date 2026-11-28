@@ -71,8 +71,14 @@ export function useTuner({ a4, preset, lockedStringId, vibrateOnTune }: UseTuner
     if (isListening) return;
     setError(null);
 
+    const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setError('当前环境不支持麦克风拾音（局域网手机预览请使用 HTTPS 或 localhost）');
+      setError(
+        isWeChat
+          ? '当前在微信内无法直接开启麦克风，请点击右上角「···」选择「在浏览器打开」即可正常调音'
+          : '当前环境不支持麦克风拾音（局域网手机预览请使用 HTTPS 或 localhost）'
+      );
       return;
     }
 
@@ -175,7 +181,9 @@ export function useTuner({ a4, preset, lockedStringId, vibrateOnTune }: UseTuner
       rafRef.current = requestAnimationFrame(tick);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
-      if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('notallowed')) {
+      if (isWeChat) {
+        setError('当前在微信内无法直接开启麦克风，请点击右上角「···」选择「在浏览器打开」即可正常调音');
+      } else if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('notallowed')) {
         setError('未获得麦克风权限，请在系统设置或浏览器中允许访问麦克风');
       } else {
         setError('无法打开麦克风，请确认设备可用后重试');
